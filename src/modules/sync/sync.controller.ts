@@ -5,7 +5,7 @@ import { SyncSnapshotRequestDto } from './dto/sync-snapshot.dto';
 import { SyncResponseDto } from './dto/sync-response.dto';
 
 @ApiTags('sync')
-@Controller('sync')
+@Controller()
 export class SyncController {
   constructor(private syncService: SyncService) {}
 
@@ -18,21 +18,21 @@ export class SyncController {
     return await this.syncService.processSnapshot(snapshotRequest);
   }
 
-  @Get('status')
+  @Get('sync/status')
   @ApiOperation({ summary: 'Get sync queue status' })
   @ApiResponse({ status: 200, description: 'Sync status' })
   getStatus() {
     return this.syncService.getSyncStatus();
   }
 
-  @Get('pending')
+  @Get('sync/pending')
   @ApiOperation({ summary: 'Get pending sync events' })
   @ApiResponse({ status: 200, description: 'Pending sync events' })
   getPending() {
     return this.syncService.getPendingSync();
   }
 
-  @Post('queue')
+  @Post('sync/queue')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Queue an entity for sync' })
   @ApiResponse({ status: 201, description: 'Sync event queued' })
@@ -40,7 +40,7 @@ export class SyncController {
     return this.syncService.queueSync(body.type, body.entityId);
   }
 
-  @Post('mark-synced/:eventId')
+  @Post('sync/mark-synced/:eventId')
   @ApiOperation({ summary: 'Mark sync event as synced' })
   @ApiResponse({ status: 200, description: 'Sync event marked as synced' })
   markAsSynced(@Param('eventId') eventId: string) {
@@ -51,7 +51,7 @@ export class SyncController {
     return event;
   }
 
-  @Post('mark-failed/:eventId')
+  @Post('sync/mark-failed/:eventId')
   @ApiOperation({ summary: 'Mark sync event as failed' })
   @ApiResponse({ status: 200, description: 'Sync event marked as failed' })
   markAsFailed(
@@ -66,14 +66,14 @@ export class SyncController {
     return event;
   }
 
-  @Get('synced-transactions')
+  @Get('sync/synced-transactions')
   @ApiOperation({ summary: 'Get all synced transactions' })
   @ApiResponse({ status: 200, description: 'List of synced transactions' })
   getSyncedTransactions() {
     return this.syncService.getAllSyncedTransactions();
   }
 
-  @Get('synced-transactions/:transactionId')
+  @Get('sync/synced-transactions/:transactionId')
   @ApiOperation({ summary: 'Get synced transaction by ID' })
   @ApiResponse({ status: 200, description: 'Synced transaction' })
   getSyncedTransaction(@Param('transactionId') transactionId: string) {
