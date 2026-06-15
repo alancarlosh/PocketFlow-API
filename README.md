@@ -158,12 +158,15 @@ npm run format
 - `PUT /transactions/:id` - Update transaction
 - `DELETE /transactions/:id` - Delete transaction
 
-### Sync
+### iOS Sync Endpoint
+- `POST /v1/sync` - Sync snapshot from iOS client (PocketFlowRemoteAPIClient compatible)
 - `GET /sync/status` - Get sync queue status
 - `GET /sync/pending` - Get pending sync events
-- `POST /sync/queue` - Queue entity for sync
-- `POST /sync/mark-synced/:eventId` - Mark event as synced
-- `POST /sync/mark-failed/:eventId` - Mark event as failed
+- `POST /sync/queue` - Queue an entity for sync
+- `POST /sync/mark-synced/:eventId` - Mark sync event as synced
+- `POST /sync/mark-failed/:eventId` - Mark sync event as failed
+- `GET /sync/synced-transactions` - Get all synced transactions
+- `GET /sync/synced-transactions/:transactionId` - Get synced transaction by ID
 
 ### Salesforce
 - `GET /salesforce/auth-status` - Get auth status
@@ -243,6 +246,103 @@ Integration layer for Salesforce API (currently mocked).
 
 ### Health Module
 Kubernetes-ready health check endpoints.
+
+## iOS Sync Endpoint Documentation
+
+### Overview
+The `POST /v1/sync` endpoint provides a snapshot-based synchronization mechanism compatible with the PocketFlowRemoteAPIClient on iOS. This endpoint allows the mobile app to synchronize local data (clients, transactions, sync queue) with the backend server.
+
+### Request Format
+
+**Endpoint:** `POST /v1/sync`
+
+**Request Body:**
+```json
+{
+  "clients": [
+    {
+      "id": "uuid",
+      "name": "Client Name",
+      "email": "email@example.com",
+      "phone": "+1234567890",
+      "createdAt": "2026-06-14T20:00:00Z",
+      "updatedAt": "2026-06-14T20:00:00Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "uuid",
+      "clientId": "uuid",
+      "amount": "1000.00",
+      "description": "Transaction description",
+      "status": "pending|completed|failed",
+      "createdAt": "2026-06-14T20:00:00Z",
+      "updatedAt": "2026-06-14T20:00:00Z"
+    }
+  ],
+  "syncQueue": [
+    {
+      "id": "uuid",
+      "type": "client|transaction",
+      "entityId": "uuid",
+      "status": "pending|synced|failed",
+      "createdAt": "2026-06-14T20:00:00Z"
+    }
+  ],
+  "lastSyncDate": "2026-06-14T20:00:00Z",
+  "deviceId": "device-identifier",
+  "appVersion": "1.0.0"
+}
+```
+
+### Response Format
+
+**Success Response (200 OK):**
+```json
+{
+  "statusCode": 200,
+  "message": "Snapshot synchronized successfully",
+  "timestamp": "2026-06-15T04:58:05.754Z",
+  "snapshot": {
+    "clients": [...],
+    "transactions": [...],
+    "syncQueue": [...],
+    "lastSyncDate": "2026-06-15T04:58:05.754Z",
+    "syncedTransactionCount": 1,
+    "pendingSyncCount": 1
+  },
+  "syncStats": {
+    "clientsSynced": 1,
+    "transactionsSynced": 1,
+    "queueEventsSynced": 0,
+    "pendingSync": 1,
+    "failedSync": 0
+  }
+}
+```
+
+### Features
+
+✅ **Validation** - All input data is validated via DTOs  
+✅ **Transaction Processing** - Transactions are marked as synced  
+✅ **Sync Tracking** - Track which transactions have been synchronized  
+✅ **Metadata** - Response includes sync statistics and timestamps  
+✅ **Error Handling** - Comprehensive validation error messages  
+
+### Usage Example
+
+```bash
+curl -X POST http://localhost:3000/v1/sync \
+  -H "Content-Type: application/json" \
+  -d '{
+    "clients": [...],
+    "transactions": [...],
+    "syncQueue": [],
+    "lastSyncDate": "2026-06-14T20:00:00Z",
+    "deviceId": "device-123",
+    "appVersion": "1.0.0"
+  }'
+```
 
 ## Contributing
 
